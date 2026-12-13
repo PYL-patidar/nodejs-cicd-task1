@@ -22,6 +22,24 @@ pipeline {
                 sh 'node --check app.js'
             }
         }
+        
+        stage('Push Image') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: '85b6c2cf-2f1c-42dc-aa1b-71ade3e1eaee',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASSWORD'
+                )]) {
+                sh '''
+                    echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USER" --password-stdin
+
+                    docker push $DOCKER_IMAGE:$DOCKER_TAG
+
+                    docker logout
+                '''
+        }
+    }
+}
 
         stage('Deploy') {
             steps {
