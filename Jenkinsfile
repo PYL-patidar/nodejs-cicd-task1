@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = 'dockeradmin3001/nodejs-app-new'
+        DOCKER_IMAGE = 'dockeradmin3001/nodejs-app-pp'
         DOCKER_TAG = 'latest'
     }
 
@@ -22,7 +22,7 @@ pipeline {
                 sh 'node --check app.js'
             }
         }
-        
+
         stage('Push Image') {
             steps {
                 withCredentials([usernamePassword(
