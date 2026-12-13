@@ -1,0 +1,33 @@
+name: CD for nodejs app
+
+on:
+  workflow_call:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: code checkout
+        uses: actions/checkout@v5
+
+      - name: SSH to server and Create folder
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            sudo apt-get update
+            sudo apt-get install docker.io -y
+            sudo usermod -aG docker $USER
+            newgrp docker
+            
+            sudo docker pull ${{ vars.DOCKERHUB_USER }}/nodejs-app-new:latest
+            sudo docker stop nodejs-app || true
+            sudo docker rm nodejs-app || true
+            sudo docker run -d \
+            --name nodejs-app \
+            --restart unless-stopped \
+            -p 3000:3000 \
+            ${{ vars.DOCKERHUB_USER }}/nodejs-app-new:latest
+            sudo docker ps
