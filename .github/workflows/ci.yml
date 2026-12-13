@@ -1,0 +1,45 @@
+name: CI for nodejs app
+
+on:
+  workflow_call:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      
+      - name: Setup envorinment
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm' # Caches npm dependencies to speed up builds
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Docker login 
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.dockerhub_user }}
+          password: ${{ secrets.dockerhub_password }}
+      
+      - name: Build and Push Docker image  
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: |
+            ${{ vars.dockerhub_user }}/nodejs-app-new:latest
+            ${{ vars.dockerhub_user }}/nodejs-app-new:${{ github.sha }}
