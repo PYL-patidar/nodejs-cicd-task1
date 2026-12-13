@@ -2,8 +2,6 @@ name: CI for nodejs app
 
 on:
   workflow_call:
-  push:
-    branches: [main]
 
 jobs:
   build:
