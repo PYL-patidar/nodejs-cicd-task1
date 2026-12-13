@@ -42,4 +42,4 @@ jobs:
           push: true
           tags: |
             ${{ vars.DOCKERHUB_USER }}/nodejs-app-new:latest
-            ${{ vars.DOCKERHUB_USERs }}/nodejs-app-new:${{ github.sha }}
+            ${{ vars.DOCKERHUB_USER }}/nodejs-app-new:${{ github.sha }}
