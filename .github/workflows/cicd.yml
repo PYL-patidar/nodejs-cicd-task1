@@ -1,0 +1,17 @@
+name: CI/CD Pipeline
+
+on:
+  puch:
+    branches: [main]
+
+jobs:
+  # CD part
+  build: 
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  # CD part
+  deploy:
+    needs: build
+    uses: ./.github/workflows/cd.yml
+    secrets: inherit
